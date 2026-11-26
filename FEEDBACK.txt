@@ -1,0 +1,46 @@
+Feedback on your project — 2026-07-14
+
+What's working well
+- main.py uses the dictionary form of fillna — df.fillna({"Mathematics":
+  df["Mathematics"].mean()}) — and reassigns the result back to df each
+  time. That return-and-reassign discipline is exactly right.
+- Good exploration habits: df.head() and df.info() before cleaning, and a
+  quick df.head(2) check after — you verify your work as you go.
+- demo.py is a nice little sandbox: loading the CSV and computing the mean
+  Age is a good way to test one idea in isolation before adding it to the
+  main script.
+
+Things to fix (with hints)
+1. main.py, the "Fix datatype" line: df[ :[6,7,8,9,10,11,12]] isn't valid
+   pandas and crashes with a TypeError before anything else runs. To pick
+   columns by POSITION you need iloc: df.iloc[:, 6:13] (rows, then
+   columns). Even better, select by name so it still works if column order
+   changes: cols = ["Attendance_Percentage", "Mathematics", ...] then
+   df[cols] = df[cols].apply(pd.to_numeric, errors="coerce").
+2. main.py, the Social_Studies line: df["Social_Studies"].mean is missing
+   its parentheses (plain typo). Without () you get the mean FUNCTION
+   itself, not the number, so every blank cell gets filled with a strange
+   "<bound method...>" object. Make it .mean() like the other lines.
+3. main.py, repetition: seven nearly identical fillna lines work, but one
+   loop is easier to keep correct:
+       for col in ["Mathematics", "Science", "English", "Social_Studies",
+                   "Computer_Science", "Hindi", "Attendance_Percentage"]:
+           df[col] = df[col].fillna(df[col].mean())
+4. main.py, duplicates: drop=df.drop_duplicates() stores the cleaned table
+   in a separate variable, so df itself still has the duplicates and all
+   later work would use the wrong table. Hint: assign back to df, and do
+   it FIRST — duplicates can distort the means you fill with.
+
+Tips for this platform
+- Run with python main.py in the Terminal tab; when it crashes, the
+  traceback's line number points at the exact spot — fix top to bottom.
+- Next steps like totals, grades, and charts: for charts use
+  matplotlib.use("Agg") and plt.savefig("chart.png"), then click the .png
+  in the file tree to view it. The Docs tab has pandas examples for all of
+  this.
+
+Your cleaning logic is fundamentally sound — fix the column-selection line
+and the missing (), and the pipeline will run clean end to end. Then you're
+ready for the fun part: totals, grades and ranks!
+
+— your CoCo teaching team

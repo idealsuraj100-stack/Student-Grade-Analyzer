@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Grade Analyzer</title>
+    <style>
+      body{
+        background-color: antiquewhite;
+        text-align: center;
+      }
+      h1 {
+        color: blue; margin-top: 20px auto;
+      }
+
+      .container{margin: 20px auto;
+      padding: 15px; background: white;
+      border-radius: 8px; box-shadow: 0 0 5px brown;
+      }
+
+      input, select{padding: 8px; margin: 8px;
+      }
+      button{
+        cursor:pointer; color:white;
+        border-radius: 4px;
+        background: blue; 
+        padding: 8px 16px;
+      }
+      button:hover{background-color: brown;
+        
+      }
+
+
+    </style>
+  </head>
+  <body>
+    <h1>Student Grade Analyzer</h1>
+    <div class="container">
+      <h2> Admin Login</h2>
+      <form action="admin" method="post">
+        <input type="text" name="admin_id" placeholder="Admin Id"><br>
+        <input type="password"  name="password" placeholder="Password"><br>
+        <select name="dataset">
+          <option value="Class_9">Class_9</option>
+          <option value="Class_10">Class_10</option>
+          <option value="Class_11">Class_11</option>
+          <option value="Class_12">Class_12</option>
+        </select><br>
+        <button type="submit">Login</button>
+      </form>
+    </div>
+
+    <div class="container">
+      <h2>Student Login</h2>
+      <form action="student" method="post">
+        <input type="text" name="student_id" placeholder="Student ID"><br>
+        <input type="password"  name="password" placeholder="Password"><br>
+        <select name="dataset">
+          <option value="Class_9">Class_9</option>
+          <option value="Class_10">Class_10</option>
+          <option value="Class_11">Class_11</option>
+          <option value="Class_12">Class_12</option>
+        </select><br>
+        <button type="submit">Login</button>
+      </form>
+    </div>
+  </body>
+</html>

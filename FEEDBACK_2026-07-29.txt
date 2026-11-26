@@ -1,0 +1,21 @@
+Feedback on your project — 2026-07-29 (covering your 2026-07-27 session)
+
+Hi Suraj — this follows up on your 07-27 session feedback, which had two remaining bugs flagged twice: the failure-rate dict never actually storing values, and a new `len(col)` bug inflating everyone's average.
+
+Fixed since 07-27
+- main.py lines 101-104 (failure-rate dict) — FIXED. You renamed the accumulator itself to `failure_rates = {}` and now assign into it every iteration: `failure_rates[i]=(df[i]<40).mean()*100` (line 103). After the loop, `failure_rates` correctly holds all six subjects, and `failure_df=pd.DataFrame(list(failure_rates.items()),columns=["Subject","Failure_Rates(%)"])` (line 104) will now produce a real 6-row DataFrame instead of an empty one. This closes a bug flagged twice — nice work tracking it down.
+- main.py line 84: `df["Average"]=df["Total"]/6` — FIXED. This is now a plain, correct divide-by-6 (the actual subject count), no more `len(col)` coincidence-based bug. Every student's average will be computed correctly now.
+
+New observations this round
+- No new crashes or logic bugs found — I checked the full pipeline (cleaning, grading, ranking, at-risk, failure rate, average age, charts, and all five Excel exports) and it should run start to finish cleanly now.
+- Minor inconsistency worth knowing (not urgent): line 137 counts a student as "Pass" if `Average >= 40`, but `assign_grade` (lines 55-67) treats anything below 50 as an F grade. So a student with Average 45 shows up as "Pass" in the Summary sheet but gets an "F" in their per-subject grade columns. Not a bug that will crash anything, just two different pass thresholds (40 vs 50) living in the same report — worth picking one number and using it consistently if a viewer might notice the mismatch.
+- `Grade_bar_graph.py` and `demo.py` are both fully commented-out scratch files, separate from the real chart/report logic that already lives and works inside `main.py` (lines 119-129 do the actual bar chart, and the Excel export logic is the live code, not the commented block in demo.py). No action needed unless you want to clean those up or delete them.
+
+Prioritized next steps
+1. Run `python main.py` and open `Failure_rate.xlsx` to confirm it now has all 6 subject rows with real percentages — this verifies both fixes above landed correctly end to end.
+2. Check `Student_Grade_Report.xlsx`'s Average column against a hand-calculation for one student to confirm the divide-by-6 fix produced sane numbers.
+3. If you want the Summary sheet's "Pass/Fail" to agree with the per-subject grades, change line 137/138's threshold from 40 to 50 (or decide 40 is intentional and leave a comment explaining why).
+4. Optional cleanup: delete or finish `Grade_bar_graph.py` and `demo.py` since their logic is now duplicated (and already working) inside `main.py`.
+
+Both bugs flagged across the last two reviews are now genuinely fixed — this is a complete, working five-sheet Excel pipeline. Great follow-through on tracking down the dict bug specifically.
+— your CoCo teaching team

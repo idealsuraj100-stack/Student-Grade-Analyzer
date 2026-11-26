@@ -1,0 +1,25 @@
+Feedback on your project — 2026-07-20
+
+Your cleaning pipeline in main.py is solid so far — you're coercing types, filling missing marks with the column mean, clipping to a valid 0-100 range, and computing Total/Average/Rank. That's a real pipeline, not just scattered snippets.
+
+To gain pace, focus on these next
+
+1. main.py line 28: `drop=df.drop_duplicates()` computes a deduplicated copy but you never use `drop` again — `df` itself still has the duplicates. If the goal is to remove duplicates from your working data, you need to reassign: `df = df.drop_duplicates()` (or add `inplace=True`).
+
+2. main.py lines 38-50: you wrote `assign_grade(marks)` but never call it anywhere, and line 54 is a commented-out loop showing you started to apply it per subject and stopped. Finish that loop — for each subject column, create a `<Subject>_Grade` column by applying `assign_grade` to it (think `df[col].apply(assign_grade)`), so the function you already wrote actually produces output.
+
+3. main.py line 16: `data_type = df.iloc[:, 6:13].astype(float)` is printed once and never used again. It's also risky because it selects columns by position (6:13) rather than by name, so if the CSV's column order ever changes this silently grabs the wrong data. Since you already have a named `cols` list two lines above, prefer selecting by name consistently and drop this line if it's not needed.
+
+4. main.py line 67: `df["Mathematics"].info()` — `.info()` on a single column (a Series) just prints dtype/memory info, not the summary you'd get from `df.info()` on the whole frame. This looks like a leftover/confused call — remove it or replace with something like `df["Mathematics"].describe()` if you wanted stats on that column.
+
+5. main.py line 60: `df["Average"] = df["Total"]/6` hardcodes the subject count. Use `len(cols)` (or however many subject columns you're summing) instead, so the average stays correct if you add or remove a subject later.
+
+6. demo.py looks like leftover scratch work (just re-reads the CSV and prints the average age) that main.py already covers. Delete it, or if you want to keep exploring separately, give it a clear distinct purpose so it doesn't get confused with your real submission.
+
+Once that's working
+
+With duplicates actually removed, grades computed per subject, and the dead code cleaned out, you'll have a genuinely complete "clean → grade → rank" pipeline — a great point to add simple error handling (e.g. what happens if student_records.csv is missing) and maybe a bar chart of grade distribution using matplotlib.
+
+Your structure is already close to a real report — a few reassignments and finishing the grade loop will make it actually work end to end.
+
+— your CoCo teaching team

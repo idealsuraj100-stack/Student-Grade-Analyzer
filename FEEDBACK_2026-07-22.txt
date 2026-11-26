@@ -1,0 +1,42 @@
+FEEDBACK — 2026-07-22 (covering your session on 2026-07-20/21)
+
+What I found in main.py:
+Most of this file is genuinely solid — numeric coercion, mean-fill, clipping marks to 0-100,
+per-subject letter grades, Total/Average/Rank, and grouping average age by gender all look correct and
+would run. Two real bugs in the later sections, though:
+
+1. Line 69-70: `at_risk = np.where(...)` already gives you a boolean array (True/False per row). But
+   line 70 then does `df[df[at_risk]==True]` — that double-wraps it, using the boolean array to index
+   *into* df first, then compares the result to True again. This will throw an error or give you the
+   wrong rows. You want just `student_at_risk = df[at_risk]` — the `np.where(...)` result can go
+   straight into the brackets.
+2. Lines 75-78: `failure_rates` gets recalculated fresh on every loop iteration (line 77) and overwritten
+   each time — so by the time you use it on line 78, it only holds Hindi's failure rate (the last
+   subject), not all six. You'd want to build a dict or list inside the loop (e.g.
+   `failure[i] = failure_rates`) and turn that into a DataFrame after the loop ends. Also,
+   `columns==[...]` on line 78 is a comparison (True/False), not the `columns=[...]` keyword argument —
+   that line as written doesn't actually build a DataFrame at all; it's leftover shorthand from
+   `pd.DataFrame(failure.items(), columns=[...])`.
+
+Grade_bar_graph.py and demo.py are both currently just a few lines of commented-out matplotlib code
+(chart.py) and a 2-line average-age snippet (demo.py) — looks like exploratory scratch work, nothing
+broken there since nothing is actually executing yet.
+
+What your terminal history shows:
+You ran `python main.py` many times across the session (with `clear` in between) and no typos in the
+command itself — good, clean iteration loop. Given the bugs above, main.py would have errored out
+around the at-risk / failure-rate section each time, before reaching the Excel export on line 82.
+
+Next steps, in order:
+1. Fix line 70 to `student_at_risk = df[at_risk]`.
+2. Rework the failure-rate loop to accumulate into a dict (`failure[i] = failure_rates`) instead of
+   overwriting a single variable, then build `failure_df = pd.DataFrame(failure.items(), columns=[...])`
+   after the loop.
+3. Once those two are fixed, rerun and confirm `at_risk.xlsx` gets created — you're right at the finish
+   line.
+4. When you're ready to make Grade_bar_graph.py real, it looks like you have `assign_grade` from
+   main.py in mind — you'll need actual grade counts on the y-axis rather than the placeholder x/y names
+   currently commented out.
+
+Your core cleaning-and-grading pipeline is in great shape — these are the last two logic snags before
+the whole script runs clean.
